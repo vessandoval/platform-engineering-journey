@@ -1,8 +1,9 @@
-./check-services.sh firewalld sshd 
+./check-services.sh firewalld sshd tomcat
 firewalld - Exit code: 0
 sshd - Exit code: 1
+tomcat - Exit code: 3
 
- Total services validated: 2
+ Total services validated: 3
  Services Up: 1 
  Services Down: 1 
- Services Unknow Status or Not Exist: 0
+ Services Unknow Status or Not Exist: 1 
