@@ -1,1 +1,61 @@
+cat check-services.sh 
+#!/bin/bash
+
+#Script padre invoca validación individual en script hijo y captura el código de salida emitido por el hijo
+
+stService=0
+serviceUp=0
+serviceDown=0
+serviceUkSt=0
+
+SERVICES=("httpd" "sshd" "tomcat" "firewalld" "postgresql")
+
+for SERVICE in "${SERVICES[@]}"; do
+
+	bash service-check.sh "$SERVICE" > /dev/null 2>&1
+	stService=$? 
+
+	if [ "$stService" -eq 0 ]; then
+		(( serviceUp++ ))
+	elif [ "$stService" -eq 1 ]; then
+		(( serviceDown++ ))
+	else
+		(( serviceUkSt++ ))
+	fi
+	echo "$SERVICE - Exit code: $stService"
+	(( TotalServ++ ))
+done
+
+printf "\n Total services validated: $totalServ"
+printf "\n Services Up: $serviceUp "
+printf "\n Services Down: $serviceDown "
+printf "\n Services Unknow Status or Not Exist: $serviceUkSt "
+printf "\n -------- End Validation -------------"
+
+
+____________________________________________
+cat service-check.sh 
+#!/bin/bash
+
+#Execute individual validation service
+
+if [ -z "$1" ]; then
+	echo "ERROR: Missing service name"
+	exit 2
+fi
+
+SERVICE="$1"
+
+LOAD_STATE=$(systemctl show "$SERVICE" --property=LoadState --value)
+
+if [ "$LOAD_STATE" == "loaded" ]; then
+	if systemctl is-active --quiet "$1"; then
+		exit 0
+	else
+		exit 1	
+	fi
+else 
+	exit 3
+fi
+
 
